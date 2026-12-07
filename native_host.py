@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Fixed-purpose Chrome Native Messaging bridge: status or start local collector only."""
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -10,9 +9,10 @@ import subprocess
 import sys
 import time
 import urllib.request
+from process_lock import acquire
 
-ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get('KOMCA_DATA_DIR', str(Path.home()/'.komca-evidence')))
+ROOT = Path((DATA/'native-root.txt').read_text(encoding='utf-8').strip()) if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
 BASE = 'http://127.0.0.1:18765'
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -40,25 +40,20 @@ def handle(message):
     if message['action'] == 'status': return {'ok':True,'ready':False}
     DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
     # Serialize simultaneous requests from multiple tabs. Nonblocking timeout.
-    with (DATA/'native-start.lock').open('a') as lock:
-        deadline = time.monotonic()+18
-        while True:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX|fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                if time.monotonic() >= deadline: raise RuntimeError('엔진 시작 요청이 진행 중입니다. 다시 연결하세요.')
-                time.sleep(.2)
+    with (DATA/'native-start.lock').open('a+b') as lock:
+        if not acquire(lock,18): raise RuntimeError('엔진 시작 요청이 진행 중입니다. 다시 연결하세요.')
         existing = health()
         if existing: return existing
         log_path = DATA/'engine.log'
         fd = os.open(log_path, os.O_WRONLY|os.O_CREAT|os.O_APPEND, 0o600)
-        os.fchmod(fd,0o600)
+        if hasattr(os,'fchmod'): os.fchmod(fd,0o600)
         # Child is detached from Chrome's host process group and all pipes.
         with os.fdopen(fd,'ab') as log:
-            proc = subprocess.Popen([sys.executable, str(ROOT/'headless_engine.py')],
+            python = ROOT/'.venv-headless'/'Scripts'/'python.exe' if os.name=='nt' else Path(sys.executable)
+            flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP if os.name=='nt' else 0
+            proc = subprocess.Popen([str(python), str(ROOT/'headless_engine.py')],
                 cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
-                start_new_session=True, close_fds=True)
+                start_new_session=os.name!='nt', creationflags=flags, close_fds=True)
         # A previous manually started engine may be starting at the same time.
         for _ in range(60):
             existing = health()
@@ -67,9 +62,9 @@ def handle(message):
                 time.sleep(.3)
                 existing = health()
                 if existing: return existing
-                raise RuntimeError('엔진 실행 실패 · ~/.komca-evidence/engine.log 확인')
+                raise RuntimeError('엔진 실행 실패 · '+str(log_path)+' 확인')
             time.sleep(.2)
-        raise RuntimeError('엔진 준비 시간 초과 · ~/.komca-evidence/engine.log 확인')
+        raise RuntimeError('엔진 준비 시간 초과 · '+str(log_path)+' 확인')
 
 
 def read_message(stream):
@@ -84,6 +79,10 @@ def read_message(stream):
 
 def main():
     try:
+        if os.name=='nt':
+            import msvcrt
+            msvcrt.setmode(sys.stdin.fileno(),os.O_BINARY)
+            msvcrt.setmode(sys.stdout.fileno(),os.O_BINARY)
         expected = (DATA/'native-origin.txt').read_text().strip()
         if not re.fullmatch(r'chrome-extension://[a-p]{32}/',expected) or len(sys.argv)<2 or sys.argv[1].rstrip('/')+'/'!=expected:
             raise ValueError('등록된 확장 프로그램만 연결할 수 있습니다.')

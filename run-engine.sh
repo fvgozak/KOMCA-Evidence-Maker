@@ -1,5 +1,5 @@
-#!/bin/bash
-set -e
+#!/bin/sh
+set -eu
 cd "$(dirname "$0")"
 if [ ! -x .venv-headless/bin/python ]; then python3 -m venv .venv-headless; fi
 .venv-headless/bin/python -m pip install -r requirements-headless.txt

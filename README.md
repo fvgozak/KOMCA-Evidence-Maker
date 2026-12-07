@@ -1,16 +1,16 @@
-# KOMCA Evidence Maker v0.6.7 사용 설명서
+# KOMCA Evidence Maker v0.6.8 사용 설명서
 
-2026-12-07 · macOS / Google Chrome · 2025년 9월 시행 저작물 신고서 양식 기준
+2026-12-07 · Windows / macOS / Google Chrome · 2025년 9월 시행 저작물 신고서 양식 기준
 
 ## GitHub 저장소에서 설치
 
-```bash
+[GitHub 저장소](https://github.com/fvgozak/KOMCA-Evidence-Maker)에서 **Code → Download ZIP**으로 소스를 받아 압축을 풀거나, Git으로 복제하세요.
+
+```text
 git clone https://github.com/fvgozak/KOMCA-Evidence-Maker.git
-cd KOMCA-Evidence-Maker
-open -a "Google Chrome" "chrome://extensions/"
 ```
 
-Chrome 확장 프로그램에서 개발자 모드를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 선택해 복제한 `KOMCA-Evidence-Maker` 폴더를 지정하세요. Headless 연결 설치 시 관리 화면이 보여주는 명령은 Downloads의 버전별 ZIP 폴더를 기준으로 하므로, `cd` 경로를 실제 복제 폴더로 바꿔 실행하세요. 아래 1.1의 ZIP 설치 명령은 파일명이 `KOMCA-Evidence-Maker-v0.6.7.zip`인 배포본용입니다.
+Chrome에서 `chrome://extensions/`을 열고 개발자 모드를 켠 뒤 **압축해제된 확장 프로그램을 로드합니다**를 눌러 소스 폴더를 선택합니다. Git으로 복제한 경우 관리 화면의 연결 설치 명령에 표시되는 기본 다운로드 폴더 경로를 실제 복제 폴더로 바꿔 실행하세요.
 
 ## 0. 프로그램의 역할
 
@@ -32,55 +32,33 @@ ISRC 목록을 입력하면 음원 메타데이터를 조회하고, Spotify 또�
 
 ### 1.1 새로 설치하는 경우
 
-준비물: Google Chrome, Python 3, 인터넷 연결. Node.js는 업데이트 검증용 테스트 실행에만 필요합니다. FFmpeg는 WAV/FLAC/M4A를 MP3로 변환할 때 필요합니다. `sudo`는 필요하지 않습니다.
+준비물: Google Chrome, Python 3, 인터넷 연결. Windows에서는 Python 설치 시 **Add python.exe to PATH**를 선택하거나 Python Launcher(`py`)를 설치하세요. Node.js는 테스트용이며, FFmpeg는 WAV/FLAC/M4A를 MP3로 변환할 때 필요합니다. 관리자 권한 또는 `sudo`는 필요하지 않습니다.
 
-ZIP을 Downloads 폴더에 저장한 뒤 터미널에서 실행하세요.
-
-```bash
-cd ~/Downloads
-unzip -o KOMCA-Evidence-Maker-v0.6.7.zip
-cd ~/Downloads/KOMCA-Evidence-Maker-v0.6.7
-open -a "Google Chrome" "chrome://extensions/"
-```
-
-Chrome 확장 프로그램 화면에서 개발자 모드를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 누릅니다. `~/Downloads/KOMCA-Evidence-Maker-v0.6.7` 폴더를 선택합니다. 툴바의 퍼즐 아이콘에서 KOMCA 확장을 고정하고, 확장 아이콘 → **일괄 관리 화면**을 엽니다.
+GitHub에서 받은 ZIP을 Downloads에 압축 해제하고 폴더 이름을 `KOMCA-Evidence-Maker-v0.6.8`로 맞추세요. Git 복제 폴더를 사용해도 됩니다. Chrome의 `chrome://extensions/`에서 개발자 모드를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 눌러 실제 폴더를 선택하세요. 확장 아이콘 → **일괄 관리 화면**을 엽니다.
 
 ### 1.2 기존 설치를 업데이트하는 경우
 
-기존 확장 프로그램의 저장 데이터를 유지하려면 현재 Chrome에 등록된 폴더를 유지한 채 덮어쓰는 것이 안전합니다. 예를 들어 기존 설치 폴더가 `KOMCA-Evidence-Maker-v0.6.3`인 경우:
-
-```bash
-cd ~/Downloads
-unzip -o KOMCA-Evidence-Maker-v0.6.7.zip
-cp -R KOMCA-Evidence-Maker-v0.6.7/. KOMCA-Evidence-Maker-v0.6.3/
-cd KOMCA-Evidence-Maker-v0.6.3
-node test-headless-client.mjs
-node test-consent.mjs
-node test-sign.mjs
-node test-report.mjs
-node test-large-zip.mjs
-open -a "Google Chrome" "chrome://extensions/"
-```
-
-기존 설치 경로가 다르면 위 명령의 덮어쓰기 대상과 `cd` 경로를 실제 폴더로 변경하세요. 테스트의 PASS를 확인하고 기존 확장 카드의 새로고침 버튼을 누릅니다. 열려 있던 관리 및 신고서 탭은 닫았다가 다시 엽니다. 기존 연결 등록과 엔진은 그대로 사용할 수 있습니다. 기존 확장을 삭제하거나 다른 폴더를 새 확장으로 등록하면 저장 데이터가 분리되거나 삭제될 수 있습니다.
+기존 확장 프로그램의 저장 데이터를 유지하려면 Chrome에 등록된 기존 폴더에 새 버전의 파일을 덮어쓰고, 확장 카드의 **새로고침**을 누르세요. 열려 있던 관리 및 신고서 탭은 다시 여세요. ZIP의 폴더 이름이 달라도 기존 폴더를 유지하면 확장 ID와 저장 데이터가 유지됩니다. 기존 한글 이름의 `.command` 파일은 삭제하세요. 설치 위치나 확장 ID가 바뀌었다면 아래 연결 설치를 다시 실행하세요.
 
 ### 1.3 Headless 최초 연결 등록(한 번만)
 
-관리 화면의 **엔진 시작 / 결과 가져오기** 또는 **미완료곡 자동 캡처**를 눌렀을 때 연결 모듈이 없다면 설치 명령이 표시됩니다. **설치 명령 복사**를 눌러 터미널에 붙여넣으세요.
+관리 화면의 **엔진 시작 / 결과 가져오기** 또는 **미완료곡 자동 캡처**를 눌렀을 때 연결 모듈이 없다면 운영체제별 설치 명령이 표시됩니다. **설치 명령 복사**를 눌러 Windows에서는 PowerShell, macOS에서는 터미널에 붙여넣으세요. 아래 `<확장프로그램ID>` 대신 실제 화면에 표시된 32자리 ID를 사용합니다.
 
-새로 설치했다면 표시되는 명령의 형식은 다음과 같습니다(아래 ID 자리는 실제 화면에 표시된 32자리 확장 프로그램 ID로 대체해야 합니다).
+Windows (PowerShell):
 
-```bash
-cd "$HOME/Downloads/KOMCA-Evidence-Maker-v0.6.7" && bash 연결설치.command <확장프로그램ID>
+```powershell
+Set-Location -LiteralPath "$env:USERPROFILE\Downloads\KOMCA-Evidence-Maker-v0.6.8" -ErrorAction Stop; & .\install-connection.bat <확장프로그램ID>
 ```
 
-실제 화면의 복사 명령에는 ID가 이미 들어 있습니다. 위 예시의 `<확장프로그램ID>`를 문자 그대로 실행하지 마세요. Chrome 확장 프로그램 관리 화면에서도 ID를 확인할 수 있습니다.
+macOS (터미널):
 
-연결설치.command는 Python 가상환경을 준비하고 Playwright와 Chromium을 설치한 뒤, Chrome에 현재 확장 프로그램 ID와 로컬 실행 파일의 연결을 등록합니다. 최초 설치가 끝나면 확장 프로그램을 새로고침하고 관리 화면을 다시 열어 자동 캡처를 실행하세요.
+```sh
+cd "$HOME/Downloads/KOMCA-Evidence-Maker-v0.6.8" && sh install-connection.sh <확장프로그램ID>
+```
 
-v0.6.7부터는 명령의 폴더 버전이 `chrome.runtime.getManifest().version`을 통해 자동 생성됩니다. **단, 실제 기존 설치 폴더에 덮어쓰기한 경우에는 복사 명령의 cd 경로만 실제 폴더로 바꿔야 합니다.** 확장 프로그램은 Chrome 보안 모델상 로컬 설치 경로를 이 방식으로 직접 읽지 않습니다. `연결설치.command`는 자기 파일이 있는 디렉터리를 기준으로 실행되므로 해당 파일을 터미널로 드래그해 실제 경로를 지정하는 방법도 가능합니다. `bash`와 실제 확장 ID를 함께 입력하세요.
+명령의 폴더 이름은 확장 버전에 따라 자동 생성되며 기본 다운로드 폴더를 가리킵니다. 기존 폴더에 덮어썼거나 Git 복제를 사용했다면 `Set-Location` 또는 `cd`의 경로만 실제 설치 폴더로 바꾸세요. Windows에서는 `.bat`, macOS에서는 `.sh`가 실행됩니다. 영문 `.command` 파일은 macOS에서 직접 실행할 때만 사용하는 래퍼입니다. 설치 스크립트는 Python 가상환경, Playwright 및 Chromium을 설치하고 Chrome 연결을 등록합니다. Windows에서는 Native Messaging 호스트 실행 파일을 로컬에서 빌드하므로 첫 설치에 시간이 더 걸릴 수 있습니다. 설치 완료 후 확장 프로그램을 새로고침하세요.
 
-최초 연결 이후에는 터미널 실행, 엔진 토큰 복사/입력, 별도 브라우저 창 유지가 필요하지 않습니다. 설치 위치 또는 Chrome 확장 ID가 바뀌었다면 연결 등록을 다시 해야 합니다. 등록 과정은 인증을 없애는 것이 아니라 인증 토큰을 연결 모듈이 안전하게 전달하는 방식입니다.
+최초 연결 이후에는 터미널 실행이나 엔진 토큰 입력이 필요하지 않습니다. 설치 위치 또는 Chrome 확장 ID가 바뀌었다면 연결 등록을 다시 해야 합니다.
 
 ## 2. ISRC 목록 가져오기
 
@@ -136,7 +114,7 @@ QT6E82549921,Moonlit Walk,Hemio,https://open.spotify.com/track/20cLeOEAUdfc9ZL5A
 - 작업 중 일반 팝업 및 곡별 실패는 가능한 범위에서 해당 곡만 건너뛰고 진행합니다. 실제 로그인 요구, 인증 및 서비스 접근 제한은 중단합니다.
 - 원본 PNG, 출처 URL, 캡처 시간 및 플랫폼을 기록합니다. 화면 내용을 임의로 조작하지 않습니다.
 
-Headless는 1600×1000 브라우저 화면을 사용하며 작업자 1개가 순차 수집합니다. 관리 탭을 닫아도 로컬 엔진이 실행 중이고 Mac이 깨어 있으면 계속 진행하도록 설계되어 있습니다. Mac 잠자기 또는 종료 시 작업이 중단될 수 있습니다. 장시간 실행 후 관리 화면을 다시 열고 **엔진 시작 / 결과 가져오기**로 결과를 동기화하거나 **저장 작업 이어서 수집**을 누릅니다.
+Headless는 1600×1000 브라우저 화면을 사용하며 작업자 1개가 순차 수집합니다. 관리 탭을 닫아도 로컬 엔진이 실행 중이고 컴퓨터가 켜져 있으면 계속 진행하도록 설계되어 있습니다. 컴퓨터의 절전 또는 종료 시 작업이 중단될 수 있습니다. 장시간 실행 후 관리 화면을 다시 열고 **엔진 시작 / 결과 가져오기**로 결과를 동기화하거나 **저장 작업 이어서 수집**을 누릅니다.
 
 ### 오류 및 대체 수집
 
@@ -246,20 +224,29 @@ WAV/FLAC/M4A를 MP3 192kbps로 변환할 때 필요합니다. 이미 MP3나 악�
 ffmpeg -version
 ```
 
-설치되어 있지 않고 Homebrew를 사용하는 경우:
+macOS에서 Homebrew를 사용하는 경우:
 
 ```bash
 brew install ffmpeg
 ```
 
+Windows에서는 FFmpeg를 설치한 뒤 `ffmpeg.exe`가 PATH에서 실행되도록 설정하세요. PowerShell에서 `ffmpeg -version`으로 확인할 수 있습니다.
+
 ### 11.2 신고자료 ZIP에서 이메일 묶음 생성
 
 ```bash
-cd ~/Downloads/KOMCA-Evidence-Maker-v0.6.7
+cd ~/Downloads/KOMCA-Evidence-Maker-v0.6.8
 python3 prepare_mail.py mail "$HOME/Downloads/KOMCA_신고초안_2026-12-07.zip" --max-mb 20
 ```
 
 위 날짜 및 파일명은 예시입니다. 실제 저장한 ZIP 경로로 바꾸세요. 기존 폴더에 덮어쓰기했다면 첫 줄 역시 실제 설치 폴더로 변경합니다. ZIP 이름이 헷갈리면 Finder의 실제 ZIP 파일을 터미널로 드래그해서 경로를 입력할 수 있습니다.
+
+Windows PowerShell에서는 다음처럼 실행하세요. `py` 명령이 없다면 `python`으로 바꾸세요.
+
+```powershell
+Set-Location -LiteralPath "$env:USERPROFILE\Downloads\KOMCA-Evidence-Maker-v0.6.8"
+py -3 prepare_mail.py mail "$env:USERPROFILE\Downloads\KOMCA_신고초안_2026-12-07.zip" --max-mb 20
+```
 
 `--max-mb 20`은 MIME 인코딩까지 포함한 이메일 전체 용량의 기준(십진 MB)이며 KOMCA가 공표한 공식 첨부 한도가 아닙니다. 수신 메일 제한에 맞게 변경할 수 있습니다. 프로그램은 곡 단위로 자동 분할하므로 사용자가 직접 용량을 계산할 필요가 없습니다. MP3는 그대로 사용하고 WAV/FLAC/M4A는 변환합니다. 원본은 변경하지 않습니다.
 
@@ -306,7 +293,7 @@ python3 prepare_mail.py convert "/원본/음원폴더" --out "$HOME/Downloads/KO
 | 증상 | 해결 |
 |---|---|
 | 연결 모듈 오류 | 표시된 현재 버전 설치 명령을 복사. 실제 설치 경로가 다르면 cd만 변경. 확장 ID 확인 후 연결 설치 및 새로고침. |
-| 엔진 시작 실패 | `tail -n 80 ~/.komca-evidence/engine.log`로 로컬 로그 확인. 자동 실행 중에는 토큰 입력하지 않음. |
+| 엔진 시작 실패 | 사용자 홈의 `.komca-evidence/engine.log`에서 로컬 로그 확인. 자동 실행 중에는 토큰 입력하지 않음. |
 | 엔진 시작 후 작업 미표시 | 엔진 시작 / 결과 가져오기, 저장 작업 이어서 수집. |
 | 정확 ISRC 매칭 필요 | 미조회 / 실패 일괄 조회 실행. 직접 Spotify 링크만으로 자동 캡처 대상이 되지 않을 수 있음. |
 | 크레딧 시간 초과 | 누락곡만 다시 수집 또는 전면/수동/Apple Music 방식으로 보완. |
@@ -319,17 +306,17 @@ python3 prepare_mail.py convert "/원본/음원폴더" --out "$HOME/Downloads/KO
 ## 13. 저장 위치, 개인정보 및 주의사항
 
 - Chrome 로컬 확장 저장소: ISRC 목록, 메타데이터, 수집 원본, 신고자 프로필, 곡별 수정값. 설치 폴더 변경으로 확장 ID가 바뀌면 이전 데이터에 접근하지 못할 수 있습니다.
-- 로컬 엔진 작업 및 캡처: `~/.komca-evidence/queue.sqlite3`.
-- 엔진 로그: `~/.komca-evidence/engine.log`.
-- 로컬 인증: `~/.komca-evidence/engine-token.txt`. 다른 사람에게 공유하지 마세요. 일반 사용에서는 직접 입력할 필요 없습니다.
+- 로컬 엔진 작업 및 캡처: 사용자 홈의 `.komca-evidence/queue.sqlite3`.
+- 엔진 로그: 사용자 홈의 `.komca-evidence/engine.log`.
+- 로컬 인증: 사용자 홈의 `.komca-evidence/engine-token.txt`. 다른 사람에게 공유하지 마세요. 일반 사용에서는 직접 입력할 필요 없습니다.
 - 엔진은 localhost(`127.0.0.1:18765`)에서만 수신하도록 구성되어 있습니다. 신고자 프로필·서명·원본 음원 파일은 엔진으로 전달하지 않습니다. 음악 서비스에서 허용하는 범위에서만 수집하세요.
 - 서명 PNG, 동의 상태, 선택한 첨부 파일은 현재 신고서 탭에서만 유지합니다. 결과 ZIP에는 개인정보 및 서명이 포함되므로 보관/전송에 주의하세요.
 - 신고서 PDF는 원본 양식의 첫 페이지를 이미지로 사용한 A4 이미지 기반 PDF입니다. 양식 개정 시 템플릿 갱신이 필요합니다.
 
 ## 14. 이번 업데이트 및 테스트
 
-v0.6.7은 연결 설치 안내와 문서를 수정한 버전입니다. 이전 버전 폴더명을 하드코딩하지 않고 확장 manifest의 버전을 사용합니다. 새 설치용 연결 스크립트의 특정 사용자 ID 기본값도 제거했습니다. 기존 설치의 ID와 실제 경로는 유지하는 것을 권장합니다.
+v0.6.8은 Windows 연결 설치와 OS별 설치 안내를 추가한 버전입니다. v0.6.7은 연결 설치 안내와 문서를 수정한 버전입니다. 이전 버전 폴더명을 하드코딩하지 않고 확장 manifest의 버전을 사용합니다. 새 설치용 연결 스크립트의 특정 사용자 ID 기본값도 제거했습니다. 기존 설치의 ID와 실제 경로는 유지하는 것을 권장합니다.
 
 이전 v0.6.6의 동의·서명 PDF 출력 검사, ZIP64 저장, 백그라운드 수집 및 증빙 승인 생략 기능을 변경하지 않았습니다.
 
-이번 변경 테스트: `node test-headless-client.mjs` (현재 버전 및 가상의 미래 버전 명령 생성), `node test-consent.mjs`, `node test-sign.mjs`, `node test-report.mjs`, `node test-large-zip.mjs`, 연결 설치 스크립트 문법 검사 통과. 실제 macOS Chrome 연결 등록이나 Spotify/Apple Music 실서비스 캡처는 이번 환경에서 재검증하지 못했습니다.
+이번 변경 테스트: `node test-headless-client.mjs` (현재 버전 및 가상의 미래 버전 명령 생성), `node test-consent.mjs`, `node test-sign.mjs`, `node test-report.mjs`, `node test-large-zip.mjs`, 연결 설치 스크립트 문법 검사 통과. 실제 Windows Chrome 연결 등록 및 Spotify/Apple Music 실서비스 캡처는 이번 환경에서 재검증하지 못했습니다.

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import {hostOS,installCommand} from './install-command.js';
 import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('./manager.html',import.meta.url),'utf8');
 class E {constructor(){this.value='';this.textContent='';this.children=[];this.classList={toggle(){}};this.checked=false;this.hidden=false;}append(...a){this.children.push(...a);}replaceChildren(...a){this.children=a;}scrollIntoView(){}focus(){}}
 const elements=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new E()]));elements.autoArtist.value='Hemio';elements.engineMode.value='headless';elements.autoConsent.checked=true;
+Object.defineProperty(globalThis,'navigator',{value:{platform:'MacIntel'},configurable:true});
 globalThis.document={getElementById:id=>elements[id],createElement:()=>new E()};
 const code='QT6E82549921',track='https://open.spotify.com/track/20cLeOEAUdfc9ZL5AFXOBp',row={code,title:'Moonlit Walk',artist:'Hemio',track,match:'exact',lookup:'found',release:true};
 const job='a'.repeat(32),png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/P1sAAAAASUVORK5CYII=';
@@ -12,7 +14,10 @@ globalThis.fetch=async(url,opts)=>{assert.equal(opts.headers.Authorization,'Bear
 await import('./manager.js');await new Promise(r=>setTimeout(r,0));await elements.autoAll.onclick();assert.equal(starts,1);assert.equal(posts,1);assert.equal(caps,1);assert.equal(store['batch2:'+code].credits,true);assert.equal(store['batch2:'+code].approved,false);assert.equal(store['batch2:'+code+':release'].png,'original');assert.equal(store['komca-headless-session-v1'].job,job);assert.equal(store['komca-headless-session-v1'].token,undefined);assert.equal(elements.autoAll.disabled,false);console.log('PASS: Headless UI submits only missing captures, imports PNG and preserves prior evidence; no visible window permission');
 await elements.engineConnect.onclick();assert.equal(caps,1);assert.equal(posts,1);console.log('PASS: reconnect sync is idempotent');
 
-chrome.runtime.sendNativeMessage=async()=>{throw Error('Specified native messaging host not found');};await elements.engineConnect.onclick();assert.equal(elements.nativeSetup.hidden,false);assert.match(elements.nativeCommand.textContent,/bash 연결설치.command a{32}/);console.log('PASS: missing host shows exact one-time install command');
+chrome.runtime.sendNativeMessage=async()=>{throw Error('Specified native messaging host not found');};await elements.engineConnect.onclick();assert.equal(elements.nativeSetup.hidden,false);assert.match(elements.nativeCommand.textContent,/sh install-connection.sh a{32}/);console.log('PASS: missing host shows exact one-time install command');
 
-assert.equal(elements.nativeCommand.textContent, `cd "$HOME/Downloads/KOMCA-Evidence-Maker-v${chrome.runtime.getManifest().version}" && bash 연결설치.command ${chrome.runtime.id}`);
+assert.equal(elements.nativeCommand.textContent, `cd "$HOME/Downloads/KOMCA-Evidence-Maker-v${chrome.runtime.getManifest().version}" && sh install-connection.sh ${chrome.runtime.id}`);
 chrome.runtime.getManifest=()=>({version:'9.8.7'});await elements.engineConnect.onclick();assert.match(elements.nativeCommand.textContent,/KOMCA-Evidence-Maker-v9\.8\.7/);console.log('PASS: setup command tracks installed manifest version, including future versions');
+
+Object.defineProperty(globalThis,'navigator',{value:{platform:'Win32'},configurable:true});await elements.engineConnect.onclick();assert.equal(elements.nativeCommand.textContent, installCommand('windows','9.8.7',chrome.runtime.id));assert.match(elements.nativePlatform.textContent,/Windows/);console.log('PASS: Windows shows PowerShell .bat installation command');
+assert.equal(hostOS({userAgentData:{platform:'Windows'}}),'windows');assert.equal(hostOS({platform:'MacIntel'}),'macos');assert.equal(hostOS({platform:'Linux x86_64'}),'unsupported');assert.equal(installCommand('unsupported','9.8.7',chrome.runtime.id),'');console.log('PASS: supported OS selection and unknown OS handling');

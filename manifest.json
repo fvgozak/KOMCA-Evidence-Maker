@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "KOMCA Evidence Maker — ISRC Batch",
-  "version": "0.6.7",
+  "version": "0.6.8",
   "description": "ISRC 일괄 조회 및 Spotify / Apple Music 증빙 수집 (실험적)",
   "permissions": [
     "activeTab",

@@ -1,4 +1,5 @@
 import {engineRequest,makeHeadlessRows,validCap,HEADLESS_KEY,nativeEngine} from './headless-client.js';
+import {hostOS,installCommand} from './install-command.js';
 import {evidenceEntries,captureSources} from './common.js';
 import {appleURL,lookupApple} from './apple.js';
 import {eligibilityReason,eligible,collectRow,browserOps,StopCapture} from './auto.js';
@@ -109,7 +110,7 @@ const req=(path,body)=>engineRequest(headlessToken,path,body);
 async function session(){return (await chrome.storage.local.get(HEADLESS_KEY))[HEADLESS_KEY]||{};}
 async function rememberSession(){await chrome.storage.local.set({[HEADLESS_KEY]:{job:headlessJob}});}
 let engineConnecting=false;
-function nativeSetup(show){$('nativeSetup').hidden=!show;if(show){const id=chrome.runtime.id;const version=chrome.runtime.getManifest().version;$('nativeCommand').textContent=`cd "$HOME/Downloads/KOMCA-Evidence-Maker-v${version}" && bash 연결설치.command ${id}`;}}
+function nativeSetup(show){$('nativeSetup').hidden=!show;if(show){const os=hostOS();const id=chrome.runtime.id;const version=chrome.runtime.getManifest().version;$('nativePlatform').textContent=os==='windows'?'Windows · PowerShell에서 실행':os==='macos'?'macOS · 터미널에서 실행':'지원 운영체제를 확인할 수 없습니다. Windows 또는 macOS에서 Chrome을 사용하세요.';$('nativeCommand').textContent=installCommand(os,version,id);$('copyNativeCommand').disabled=os==='unsupported';}}
 async function acquireEngine(action){
  try{const result=await nativeEngine(action);nativeSetup(false);if(!result.ready)return null;headlessToken=result.token;return result.health;}
  catch(e){if(e.nativeSetup)nativeSetup(true);engineStatus(e.message);throw e;}

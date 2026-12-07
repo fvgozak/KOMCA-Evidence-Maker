@@ -15,18 +15,32 @@ class Native(unittest.TestCase):
             python=project/'.venv-headless/bin/python';python.parent.mkdir(parents=True);python.symlink_to(sys.executable)
             with patch.object(install_native,'ROOT',project):
                 with self.assertRaises(ValueError): install_native.install('invalid',home)
-                p=install_native.install(ID,home);m=json.loads(p.read_text())
+                p=install_native.install(ID,home,platform_name='darwin');m=json.loads(p.read_text())
                 self.assertEqual(m['allowed_origins'],[ORIGIN]);self.assertEqual(m['type'],'stdio');self.assertEqual(m['name'],'com.komca.evidence_engine')
                 launcher=Path(m['path']);self.assertTrue(os.access(launcher,os.X_OK));self.assertIn("'"+str(python)+"'",launcher.read_text())
                 self.assertEqual((home/'.komca-evidence/native-origin.txt').read_text().strip(),ORIGIN)
-                self.assertEqual(install_native.install(ID,home),p)
+                self.assertEqual(install_native.install(ID,home,platform_name='darwin'),p)
+    def test_windows_manifest_registration(self):
+        with tempfile.TemporaryDirectory(prefix='KOMCA Windows install test ') as d:
+            home=Path(d);project=home/'project with spaces';project.mkdir()
+            python=project/'.venv-headless/Scripts/python.exe';python.parent.mkdir(parents=True);python.write_bytes(b'fake')
+            def build(_python,data):
+                host=data/'komca-native-host.exe';host.write_bytes(b'fake');return host
+            with patch.object(install_native,'ROOT',project), patch.object(install_native,'build_windows_host',side_effect=build) as built, patch.object(install_native,'register_windows_host') as registered:
+                manifest=install_native.install(ID,home,platform_name='win32')
+                info=json.loads(manifest.read_text())
+                self.assertEqual(info['path'],str(home/'.komca-evidence/komca-native-host.exe'))
+                self.assertEqual(info['allowed_origins'],[ORIGIN])
+                self.assertEqual((home/'.komca-evidence/native-root.txt').read_text().strip(),str(project))
+                built.assert_called_once_with(python,home/'.komca-evidence')
+                registered.assert_called_once_with(manifest)
     def test_detached_engine(self):
         sock=socket.socket()
         try: sock.bind(('127.0.0.1',18765))
         finally:sock.close()
         with tempfile.TemporaryDirectory() as d:
             p=Path(d); data=p/'data';data.mkdir();(data/'native-origin.txt').write_text(ORIGIN)
-            shutil.copy(ROOT/'native_host.py',p)
+            shutil.copy(ROOT/'native_host.py',p);shutil.copy(ROOT/'process_lock.py',p)
             # Wrapper records child PID for test cleanup only; runs real HTTP engine.
             (p/'headless_engine.py').write_text('import os,runpy,pathlib\npathlib.Path(os.environ["KOMCA_DATA_DIR"],"test.pid").write_text(str(os.getpid()))\nrunpy.run_path('+repr(str(ROOT/'headless_engine.py'))+',run_name="__main__")\n')
             env={**os.environ,'KOMCA_DATA_DIR':str(data)}

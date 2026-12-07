@@ -13,6 +13,7 @@ import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
+from process_lock import acquire
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get('KOMCA_DATA_DIR', str(Path.home()/'.komca-evidence')))
@@ -272,7 +273,7 @@ def serve():
                     n=int(self.headers.get('Content-Length','0')); 
                     if not 0<=n<=2_000_000: raise ValueError('요청 크기 제한')
                     body=json.loads(self.rfile.read(n) or b'{}')
-                if path==['health'] and not post: result={'ok':True,'version':'0.6.3','active':engine.active}
+                if path==['health'] and not post: result={'ok':True,'version':'0.6.8','active':engine.active}
                 elif path==['jobs'] and post: result={'id':engine.create(body['platform'],validate(body['rows'],body['platform']))}
                 elif len(path)>=2 and path[0]=='jobs' and re.fullmatch('[a-f0-9]{32}',path[1]):
                     job=path[1]
@@ -295,9 +296,7 @@ def serve():
 
 if __name__=='__main__':
     # Prevent a second process from resetting the live queue before its port bind fails.
-    import fcntl
     DATA.mkdir(mode=0o700,parents=True,exist_ok=True)
-    with (DATA/'engine.lock').open('a') as lock:
-        try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        except BlockingIOError: raise SystemExit('이미 로컬 엔진이 실행 중입니다. 기존 터미널을 사용하세요.')
+    with (DATA/'engine.lock').open('a+b') as lock:
+        if not acquire(lock): raise SystemExit('이미 로컬 엔진이 실행 중입니다. 기존 터미널을 사용하세요.')
         serve()
