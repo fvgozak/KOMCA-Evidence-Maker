@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {matchAttachments} from './file-match.js';
+import {browserOps,collectRow} from './auto.js';
+const row={code:'QT6E82549921',title:'Moonlit Walk',artist:'Hemio',track:'https://open.spotify.com/track/20cLeOEAUdfc9ZL5AFXOBp'};
+const files=(...names)=>names.map(name=>({name}));
+assert.deepEqual(matchAttachments(row,row,files('01 - Moonlit Walk.wav','Moonlit Walk.pdf','Other.wav')).files.map(x=>x.name),['01 - Moonlit Walk.wav','Moonlit Walk.pdf']);
+assert.equal(matchAttachments(row,row,files('Moonlit Walk.wav','Moonlit Walk.flac')).files.length,0);
+assert.equal(matchAttachments(row,row,files('Moonlit Walk_QT6E82549921.mp3','Moonlit Walk.wav')).files[0].name,'Moonlit Walk_QT6E82549921.mp3');
+assert.equal(matchAttachments(row,row,files('Moonlit Walk.mp3'),[row,{code:'QZTAT2690557',title:'Moonlit Walk'}]).files.length,0);
+assert.equal(matchAttachments(row,row,files('Other QT6E82549921.pdf')).files.length,1);
+console.log('PASS: folder filename matching, ISRC priority, ambiguous and duplicate titles');
+let t=0,tab={id:1,url:row.track,status:'complete'},times=[],clock={last:-Infinity};
+const api={windows:{get:async()=>({focused:true})},tabs:{query:async()=>[tab],update:async(_,o)=>{tab.url=o.url;},captureVisibleTab:async()=>{times.push(t);return 'data:image/png;base64,AA==';}},scripting:{executeScript:async()=>[{result:{ok:true}}]}};
+const make=()=>browserOps({windowId:1,tabId:1,stopped:()=>false,save:async()=>{},progress:()=>{},api,captureClock:clock,timing:{now:()=>t,sleep:async ms=>{t+=ms;}}});
+await collectRow(row,make());await collectRow(row,make());assert.equal(times.length,4);assert.ok(times.slice(1).every((v,i)=>v-times[i]>=550));assert.ok(t<2500);console.log('PASS: shortened waits, shared capture spacing across rows, 4 mocked captures in '+t+'ms of modeled time');

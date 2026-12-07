@@ -1,0 +1,11 @@
+# Local runtime and generated data
+.venv-headless/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+engine-token.txt
+engine.log
+*.pid
+KOMCA_신고초안_*.zip
+KOMCA_증빙_*.zip

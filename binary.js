@@ -1,0 +1,7 @@
+const enc=new TextEncoder();
+export const utf8=s=>enc.encode(s);
+export function concat(arr){const o=new Uint8Array(arr.reduce((n,a)=>n+a.length,0));let p=0;for(const a of arr){o.set(a,p);p+=a.length;}return o;}
+const table=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+export function crc32(a){let c=0xffffffff;for(const b of a)c=table[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+function header(n,fields){const a=new Uint8Array(n),d=new DataView(a.buffer);for(const [p,size,value] of fields){if(size===2)d.setUint16(p,value,true);else d.setUint32(p,value,true);}return a;}
+export function makeZip(files){if(files.length>65535)throw Error('Too many ZIP entries');const chunks=[],central=[];let offset=0;for(const f of files){const name=utf8(f.name),data=f.data,crc=crc32(data);if(data.length>0xffffffff||offset>0xffffffff||name.length>65535)throw Error('ZIP size limit');const l=header(30,[[0,4,0x04034b50],[4,2,20],[6,2,0x800],[12,2,0x21],[14,4,crc],[18,4,data.length],[22,4,data.length],[26,2,name.length]]);chunks.push(l,name,data);const c=header(46,[[0,4,0x02014b50],[4,2,20],[6,2,20],[8,2,0x800],[14,2,0x21],[16,4,crc],[20,4,data.length],[24,4,data.length],[28,2,name.length],[42,4,offset]]);central.push(c,name);offset+=l.length+name.length+data.length;}const dir=concat(central);if(offset+dir.length>0xffffffff)throw Error('ZIP size limit');return concat([...chunks,dir,header(22,[[0,4,0x06054b50],[8,2,files.length],[10,2,files.length],[12,4,dir.length],[16,4,offset]])]);}

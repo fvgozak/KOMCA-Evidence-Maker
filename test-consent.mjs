@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('./report.js',import.meta.url),'utf8');
+assert.match(s,/consentScope=\$\('batchConsent'\)\.checked\?new Set\(rows\.map/);
+assert.match(s,/codes\.some\(code=>!consentScope\.has\(code\)\)/);
+assert.match(s,/rows\.some\(r=>!consentScope\.has\(r\.code\)\)/);
+assert.ok(s.indexOf("throw Error('필수 확인보증 동의가 필요합니다")<s.indexOf('out=await openReportZip'));
+assert.doesNotMatch(s,/await out\.zip\.close\(\);\$\('batchConsent'\)\.checked=false/);
+assert.match(s,/const auth=authorization\(true,signature\)/);
+console.log('PASS: consent export guard, current-list scope, no reset after ZIP (static regression)');

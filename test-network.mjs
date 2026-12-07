@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {fetchJSON,lookupPermissions,LOOKUP_HOSTS,grooverURL} from './batch.js';
+const url=grooverURL('QT6E82549921');
+let allowed=false,calls=0;
+globalThis.chrome={permissions:{contains:async({origins})=>origins[0]===LOOKUP_HOSTS.groover&&allowed}};
+globalThis.fetch=async()=>{calls++;return new Response('{"results":[]}',{status:200});};
+assert.deepEqual(await lookupPermissions(),{groover:false,deezer:false,spotify:false});
+await assert.rejects(fetchJSON(url),e=>e.code==='HOST_PERMISSION');assert.equal(calls,0);
+allowed=true;assert.equal((await lookupPermissions()).groover,true);assert.deepEqual(await fetchJSON(url),{results:[]});assert.equal(calls,1);
+await assert.rejects(fetchJSON('https://other.example/'),/허용되지 않은/);assert.equal(calls,1);
+globalThis.fetch=async()=>{throw new TypeError('Failed to fetch');};await assert.rejects(fetchJSON(url),e=>e.code==='NETWORK'&&e.message.includes('권한 확인됨'));
+globalThis.fetch=async()=>{throw new DOMException('timed out','TimeoutError');};await assert.rejects(fetchJSON(url),e=>e.code==='NETWORK'&&e.message.includes('시간 초과'));
+globalThis.fetch=async()=>new Response('blocked',{status:403});await assert.rejects(fetchJSON(url),e=>e.status===403);
+globalThis.fetch=async()=>new Response('<html>login</html>',{status:200});await assert.rejects(fetchJSON(url),e=>e.code==='NOT_JSON');
+console.log('PASS: host permission preflight, denied request skipped, authorized fetch, origin allowlist, network/timeout/HTTP/JSON distinction');

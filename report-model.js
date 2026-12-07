@@ -1,0 +1,12 @@
+export const PROFILE='komca-report-profile-v1', EDITS='komca-report-edits-v1';
+export const profileFields=['name','member','composer','phone','email','birth','producer','category','artistKo','artistEn'];
+export const editFields=['title','album','releaseDate','artistEn','artistKo','foreignTitle','duration','subtitle'];
+export function duration(ms){if(!Number.isFinite(ms)||ms<=0)return '';let s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+export function validDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return false;const d=new Date(v+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===v;}
+export function validDuration(v){return /^\d{1,3}:[0-5]\d$/.test(v||'')&&v!=='0:00';}
+export function today(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+export function defaults(r,p={}){return {title:r.title||'',album:r.album||'',releaseDate:r.releaseDate||'',artistEn:r.artist||p.artistEn||'',artistKo:p.artistKo||'',foreignTitle:r.title||'',duration:duration(r.durationMs),subtitle:''};}
+export function record(r,p,e={}){return {...defaults(r,p),...Object.fromEntries(editFields.filter(k=>Object.hasOwn(e,k)).map(k=>[k,e[k]]))};}
+export function issues(r,p,v,attachments){const out=[];for(const [key,label] of [['name','신고자 성명'],['member','회원코드'],['composer','증빙과 동일한 작곡자명'],['phone','연락처'],['email','이메일'],['producer','기획사/제작사'],['category','저작물 종류']])if(!String(p[key]||'').trim())out.push(label+' 누락');if(!validDate(p.birth))out.push('생년월일 확인');if(!p.singleOriginal)out.push('단독 완전창작 기악곡 여부 미확인');for(const [key,label] of [['title','저작물명'],['album','음반명'],['artistEn','아티스트'],['foreignTitle','해외 유통 제목']])if(!String(v[key]||'').trim())out.push(label+' 누락');if(!validDate(v.releaseDate))out.push('공표일자 확인');if(!validDuration(v.duration))out.push('연주 시간 확인');if(!r.release||!r.credits)out.push('공표/크레딧 자료 누락');if(!attachments.length)out.push('음원 또는 악보 미첨부');if(!r.track&&!r.appleTrack)out.push('Spotify/Apple Music 곡 주소 누락');return out;}
+export function fileMatches(name,code){return new RegExp('(?:^|[^A-Z0-9])'+code+'(?:$|[^A-Z0-9])','i').test(name)||new RegExp('(?:^|[^A-Z0-9])'+code.slice(0,2)+'[- ]'+code.slice(2,5)+'[- ]'+code.slice(5,7)+'[- ]'+code.slice(7)+'(?:$|[^A-Z0-9])','i').test(name);}
+export function allowedFile(name){return /\.(mp3|wav|m4a|flac|pdf)$/i.test(name);}

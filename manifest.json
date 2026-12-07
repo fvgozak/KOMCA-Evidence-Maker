@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "KOMCA Evidence Maker — ISRC Batch",
+  "version": "0.6.7",
+  "description": "ISRC 일괄 조회 및 Spotify / Apple Music 증빙 수집 (실험적)",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "unlimitedStorage",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "https://groover.co/*",
+    "https://api.spotify.com/*",
+    "https://api.deezer.com/*",
+    "https://open.spotify.com/*",
+    "https://music.apple.com/*",
+    "https://api.music.apple.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "KOMCA 증빙 캡처"
+  },
+  "optional_host_permissions": [
+    "<all_urls>"
+  ]
+}
