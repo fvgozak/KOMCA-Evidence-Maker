@@ -2,6 +2,16 @@
 
 2026-12-07 · macOS / Google Chrome · 2025년 9월 시행 저작물 신고서 양식 기준
 
+## GitHub 저장소에서 설치
+
+```bash
+git clone https://github.com/fvgozak/KOMCA-Evidence-Maker.git
+cd KOMCA-Evidence-Maker
+open -a "Google Chrome" "chrome://extensions/"
+```
+
+Chrome 확장 프로그램에서 개발자 모드를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 선택해 복제한 `KOMCA-Evidence-Maker` 폴더를 지정하세요. Headless 연결 설치 시 관리 화면이 보여주는 명령은 Downloads의 버전별 ZIP 폴더를 기준으로 하므로, `cd` 경로를 실제 복제 폴더로 바꿔 실행하세요. 아래 1.1의 ZIP 설치 명령은 파일명이 `KOMCA-Evidence-Maker-v0.6.7.zip`인 배포본용입니다.
+
 ## 0. 프로그램의 역할
 
 ISRC 목록을 입력하면 음원 메타데이터를 조회하고, Spotify 또는 Apple Music의 공표·크레딧 화면을 수집해 공식 신고서 PDF와 증빙자료를 묶습니다. 원본 음원/악보는 사용자가 보유한 로컬 파일을 연결합니다. 신고서에는 명시적으로 동의한 확인보증과 사용자 서명 PNG를 일괄 삽입합니다. 이메일용 파일 변환 및 용량별 분할은 별도 로컬 Python 명령으로 처리합니다.
